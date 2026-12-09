@@ -75,7 +75,7 @@ Tài liệu này dùng để ghi nhận **hợp đồng API thực tế** cho re
   - *Chuẩn mặc định (`nestjs-standard`):* `{ "items": [], "total": 42, "page": 1, "limit": 20 }`.
   - *Override (BE ngoài):* `[Để trống = theo chuẩn mặc định; VD: { data, meta: { total } } hoặc { content, totalElements }]`
 - **Bộ lọc mảng (`statuses`):**
-  - *Chuẩn mặc định (`nestjs-standard`):* Lặp tham số URL `?statuses=draft&statuses=paid` hoặc 1 giá trị `?statuses=draft`.
+  - *Chuẩn mặc định (`nestjs-standard`):* Lặp tham số URL `?statuses=draft&statuses=paid` hoặc 1 giá trị `?statuses=draft`. *(Nếu dùng Axios v1+, bắt buộc cấu hình `paramsSerializer: { indexes: null }` để không bị tự gắn `[]` thành `?statuses[]=draft`.)*
   - *Override (BE ngoài):* `[Để trống = theo chuẩn mặc định; VD: ?statuses=a,b]`
 - **Ngày & Thời gian:**
   - *Chuẩn mặc định (`nestjs-standard`):* `dateFrom`, `dateTo` dạng chuỗi lịch `YYYY-MM-DD` (FE validate lịch thật và `dateFrom <= dateTo`, không dùng `z.coerce.date()`); timestamp JSON dùng **ISO-8601 UTC**.

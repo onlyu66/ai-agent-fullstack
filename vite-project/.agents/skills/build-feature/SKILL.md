@@ -25,11 +25,11 @@ Follow `.agents/rules/frontend.md` (Sections 0–6) and delegate Query/Router/Ta
 
 3. **Create Missing Core Primitives (Two-Tier Rule)**
    - Reuse or extend existing primitives in `src/components/ui/` and `src/components/form/` using repo theme tokens (no Figma spec required for standard primitives derived from existing UI Kit styles).
-   - Follow `/extract-component` Tier-1 rules when adding missing reusable primitives (`Combobox`, `FileUpload`, `NumericInput`, `DataTable`, `FormField`); keep one-off feature components inside `src/features/<feature>/`.
+   - Follow `/extract-component` Tier-1 rules when adding missing reusable primitives (`PasswordInput`, `Combobox`, `FileUpload`, `NumericInput`, `DataTable`, `FormField`) in `src/components/ui/` and typed RHF `useController` adapters (`RHFInputField`, `RHFPasswordField`, `RHFNumberField`, ...) in `src/components/form/`; keep one-off feature components inside `src/features/<feature>/` and dedicated `keys.ts` separate from `queries.ts`.
 
 4. **Implement Feature UI, Routing & API Wiring**
    - **Routing & Auth:** Follow Section 4 of `.agents/rules/frontend.md` and `/connect-api` Step 4. For protected/auth routes: wire `beforeLoad` (`isRedirect`/`isNotFound` re-thrown), `notFound()`/`notFoundComponent`, safe `?redirect=` validation, and cache purge + `await router.invalidate()` on login/logout/401. For shared Create/Edit routes (`/new` & `/$id/edit`), `ensureQueryData` on Edit loader and guard dirty navigation.
-   - **Data, Tables & Lists:** Apply `/connect-api` Steps 3–4 directly (`schema.ts`, `queries.ts`, `DataTable`, URL `searchParams` arrays/dates, `isLoading` vs `isPending`, `isError && !data`, Blob/CSV downloads).
+   - **Data, Tables & Lists:** Apply `/connect-api` Steps 3–4 directly (`keys.ts`, `queries.ts`, `schema.ts`, `DataTable`, URL `searchParams` arrays/dates, `isLoading` vs `isPending`, `isError && !data`, Blob/CSV downloads).
    - **Complex Forms (`useFieldArray`, Combobox, Uploads, 422):**
      - Use `keyName: "fieldId"` + `key={field.fieldId}` for `useFieldArray` (never `index`, and never `key={field.id}` with `keyName: "fieldId"`); mount Edit forms after detail data resolves; compute row/summary totals during render via `useWatch`.
      - Keep async Combobox search local, hydrate Edit labels cleanly, prevent `Enter` from submitting the outer form, and attach `ref` to the focusable trigger.
