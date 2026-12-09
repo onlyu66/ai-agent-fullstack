@@ -37,7 +37,7 @@ Follow all invariants, plugin precedence, and verification rules in `.agents/rul
    - **Handoff-ready wiring (aligned with `/connect-api`):**
      - Keep `src/routes/` thin (never import `Route` back into `src/features/`).
      - *Tables:* Use/create the repo's generic `DataTable` wrapper (hoisted `EMPTY_ROWS`, stable `columns`, `getRowId` on IDs); lift filter/search/pagination controls to the container boundary.
-     - *Forms & Dialogs:* Use/create the repo's generic `FormField` wrapper with RHF + `zodResolver`, render a visible `formState.errors.root?.message` alert slot, disable submit while loading, and keep modal forms cleanly controlled (`open`/`onOpenChange`, keyed by ID / unmounted on close).
+     - *Forms & Dialogs:* Use/create the repo's generic `FormField` wrapper with RHF + `zodResolver`, keep field validation inline per field (and use the repo toast library for auth/server errors so inline alert banners do not clutter card layouts, rendering `formState.errors.root?.message` inline only as a non-toast fallback or explicit form-wide `422` summary), disable submit while loading, and keep modal forms cleanly controlled (`open`/`onOpenChange`, keyed by ID / unmounted on close).
      - Do NOT make real API calls, modify `QueryClient`/router setup, or invent backend endpoints.
 
 5. **Verify & Report**
