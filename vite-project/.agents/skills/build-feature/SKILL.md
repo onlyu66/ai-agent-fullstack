@@ -32,7 +32,7 @@ Follow `.agents/rules/frontend.md` (Sections 0–6) and delegate Query/Router/Ta
    - **Data, Tables & Lists:** Apply `/connect-api` Steps 3–4 directly (`keys.ts`, `queries.ts`, `schema.ts`, `DataTable`, URL `searchParams` arrays/dates, `isLoading` vs `isPending`, `isError && !data`, Blob/CSV downloads).
    - **Complex Forms (`useFieldArray`, Combobox, Uploads, 422):**
      - Use `keyName: "fieldId"` + `key={field.fieldId}` for `useFieldArray` (never `index`, and never `key={field.id}` with `keyName: "fieldId"`); mount Edit forms after detail data resolves; compute row/summary totals during render via `useWatch`.
-     - Keep async Combobox search local, hydrate Edit labels cleanly, prevent `Enter` from submitting the outer form, and attach `ref` to the focusable trigger.
+     - Keep async Combobox/lookup search local and debounced (~300ms via `src/hooks/useDebounce` or cleaned-up timer), hydrate Edit labels cleanly, prevent `Enter` from submitting the outer form, and attach `ref` to the focusable trigger.
      - Model Edit attachments as `existing` vs. `new` (`File`), validate MIME/size/count client-side, reset `input.value = ""` on pick, revoke `URL.createObjectURL` on remove/unmount, handle `FormData` without forcing JSON `Content-Type`, and disable row/file mutations while `isPending`.
      - Map nested/snake_case 422 paths via typed translation to `FieldPath` + `errors.root` (never `as any`).
    - **Tests:** When a test runner exists and flows are critical/complex, add unit + integration tests per Section 5 of `.agents/rules/frontend.md`.
