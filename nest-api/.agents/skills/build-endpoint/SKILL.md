@@ -17,8 +17,8 @@ Follow all invariants, security rules, and verification gates in `.agents/rules/
 
 1. **Inspect Existing Codebase, Schema & Contract**
    - Skip `modern-web-guidance` (backend API/DB work only).
-   - Inspect existing `src/main.ts`, `src/common/` (`422` `ValidationPipe`, exception filters, auth guards, pagination helpers), ORM schema/migrations, neighboring modules, `docs/api-contract-standards.md`, and `openapi.json` (if present).
-   - Verify critical business rules, auth/ownership boundaries, and contract details (pagination, upload mode, `422` keys, error codes); if critical rules remain ambiguous, **STOP and ask** before coding (even when executing directly).
+   - Inspect existing `src/main.ts` / `src/app.setup.ts`, `src/common/` (`422` `ValidationPipe`, exception filters, auth guards, pagination helpers), ORM schema/migrations, neighboring modules, `docs/api-contract-standards.md` (check `Chế độ Client`: `vite-template` vs `external-client` vs `auto` and any `Override (Client ngoài)`), and `openapi.json` (if present).
+   - Verify critical business rules, auth/ownership boundaries, and contract details (pagination, upload mode, `422`/error keys, error codes — applying `vite-template` defaults when selected, or checking `external-client` overrides); if critical rules remain ambiguous, **STOP and ask** before coding (even when executing directly). Once `Chế độ Client` (and any `external-client` overrides) is confirmed from `auto`, update `docs/api-contract-standards.md` so future sessions inherit it without re-asking.
 
 2. **Plan & Confirm (if required by Section 1 of `.agents/rules/backend.md`)**
    - Present the concise 4-item plan per Section 6 (reused vs. new files/migrations, file scope, API contract + DB transactions + Auth/IDOR rules, and open questions — do NOT invoke `superpowers:brainstorming` spec docs for a single module).
@@ -30,7 +30,7 @@ Follow all invariants, security rules, and verification gates in `.agents/rules/
      - Use `@Transform` to trim strings, normalize `""` → `undefined` (placed BEFORE `@Type(() => Number)` on `page`/`limit` so `""` never coerces to `0`), parse booleans explicitly (`'true'`/`'false'`, NEVER `@Type(() => Boolean)`), and coerce single-or-array query filters cleanly (`?statuses=a` and `?statuses=a&statuses=b`) without relying on global `enableImplicitConversion`.
      - Validate `page >= 1`, bound `limit` (e.g., max `100`), allowlist `sortBy` enum keys, and validate date filters as real calendar `YYYY-MM-DD` dates (not regex alone) with `dateFrom <= dateTo`.
      - Include nested/array DTOs so global `ValidationPipe` generates exact `422` field paths (`items.0.quantity`, `items`).
-     - Exclude sensitive fields from Response DTOs and hydrate `{ id, name/label }` objects needed by Edit-mode Comboboxes on detail responses.
+     - Exclude sensitive fields from Response DTOs and hydrate `{ id, name/label }` objects needed by Edit-mode Comboboxes/selectors on detail responses (unless `Override (Client ngoài)` specifies otherwise).
 
 4. **Implement Service, Transactions & Security Layer**
    - Keep business invariants, RBAC, and tenant/ownership checks (`where: { id, organizationId/userId }`) inside the service/repository layer — NEVER trust client-supplied `userId` or `role`.

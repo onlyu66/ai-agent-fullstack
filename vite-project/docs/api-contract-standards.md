@@ -18,7 +18,7 @@ Tài liệu này dùng để ghi nhận **hợp đồng API thực tế** cho re
 - **Nguồn Contract:** `[e.g., Swagger URL / openapi.json (file snapshot trong repo) -> src/lib/api/generated.ts via pnpm openapi:sync, hoặc JSON spec trong prompt]` *(tuyệt đối không sửa tay file codegen; nên commit file sinh/snapshot để FE CI build độc lập)*
 - **Base URL & Prefix (Chống lặp `/api/api/...`):**
   - *Chuẩn mặc định (`nestjs-standard` — Phương án A):* OpenAPI path **đã bao gồm prefix `/api/...`** (từ `app.setGlobalPrefix('api')` của NestJS), nên `VITE_API_BASE_URL=""` (chuỗi rỗng khi chạy qua Vite proxy forward `/api`, **không** strip `/api`; schema validate env phải cho phép `""` hoặc fallback `""`, tránh dùng `.min(1)`/`.url()` gây crash lúc boot local) hoặc origin thuần (`https://api.example.com`, **không** gắn `/api` ở cuối).
-  - *Override (`external-be` — nếu OpenAPI/endpoint không kèm `/api`):* Đặt `VITE_API_BASE_URL=/api` (hoặc prefix riêng của BE). Tuyệt đối không để ghép thành `/api/api/...`.
+  - *Override (`external-be`):* Nếu OpenAPI path của BE ngoài **đã kèm** `/api` (hoặc `/api/v1`) thì vẫn giữ `VITE_API_BASE_URL=""` (qua proxy) hoặc origin thuần; **chỉ** đặt `VITE_API_BASE_URL=/api` (hoặc prefix riêng) khi path trong spec/endpoint **chưa kèm** prefix. Tuyệt đối không để ghép thành `/api/api/...`.
 - **Auth & Session:** `[e.g., HttpOnly Cookie + POST /api/auth/refresh + GET /api/auth/me — hoặc Bearer Token + refresh]`
 
 ---

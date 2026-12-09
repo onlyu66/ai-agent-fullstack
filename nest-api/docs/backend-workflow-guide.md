@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành Backend (NestJS) với `.agents/`
 
-Tài liệu này hướng dẫn cách vận hành hệ thống **1 Rule + 3 Skills** trong `.agents/` của repo Backend (`<backend-repo>`, trong bộ template là `nest-api`) trên **Antigravity**, phối hợp nhịp nhàng với repo Frontend (`<frontend-repo>`).
+Tài liệu này hướng dẫn cách vận hành hệ thống **1 Rule + 3 Skills** trong `.agents/` của repo Backend (`<backend-repo>`, đổi tên từ template `nest-api` theo dự án thật) trên **Antigravity**. Hỗ trợ cả **làm Fullstack với Vite/React template (`vite-template`)** lẫn **làm Backend độc lập cho Next.js, Mobile (RN/Flutter) hoặc team FE ngoài (`external-client`)**.
 
 ---
 
@@ -13,15 +13,15 @@ Tài liệu này hướng dẫn cách vận hành hệ thống **1 Rule + 3 Skil
 │   │   └── backend.md                 # Luật nền NestJS (trigger: always_on)
 │   └── skills/
 │       ├── build-endpoint/SKILL.md    # Xây module/endpoint mới + DTO/Swagger/Test
-│       ├── sync-contract/SKILL.md     # Kiểm chuẩn contract, xuất openapi.json & bàn giao FE
+│       ├── sync-contract/SKILL.md     # Kiểm chuẩn contract, xuất openapi.json & bàn giao Client
 │       └── be-review/SKILL.md         # Audit diff trước PR (+ /be-review fix)
 └── docs/
-    ├── api-contract-standards.md      # Giao ước API dùng chung với repo Frontend
+    ├── api-contract-standards.md      # Hồ sơ & chuẩn hợp đồng API (vite-template / external-client)
     └── backend-workflow-guide.md      # Tài liệu này
 ```
 
 > [!IMPORTANT]
-> **Mở riêng workspace cho repo Backend:** Khi làm backend trên Antigravity, hãy mở một cửa sổ riêng trỏ thẳng vào thư mục gốc của `<backend-repo>/` (tách biệt với `<frontend-repo>/` và không mở ở thư mục cha chứa cả 2 repo) để `backend.md` tự nạp sạch sẽ qua `trigger: always_on`, không bị lẫn rule Frontend hoặc context chéo.
+> **Mở riêng workspace cho repo Backend:** Khi làm backend trên Antigravity, hãy mở một cửa sổ riêng trỏ thẳng vào thư mục gốc của `<backend-repo>/` (không mở ở thư mục cha chứa cả BE và FE) để `backend.md` tự nạp sạch sẽ qua `trigger: always_on`, không bị lẫn rule từ repo khác hoặc context chéo.
 
 ---
 
@@ -33,27 +33,28 @@ Mở một cuộc trò chuyện mới trong workspace `<backend-repo>/` và ki�
 2. [`.agents/rules/backend.md`](../.agents/rules/backend.md) có `trigger: always_on` nên sẽ tự nạp ở mọi lượt chat.
 
 ### Bước 2.2: Các bất biến hạ tầng cần dựng ngay khi khởi tạo NestJS
-Khi bạn yêu cầu AI bootstrap NestJS trong `<backend-repo>/`, hãy chốt 3 thông số (**Package manager**, **DB/ORM**, **Auth mode**) và đảm bảo AI dựng đúng các nền tảng ở Section 2 của `backend.md`:
-1. **Env validation ngay lúc khởi động:** Fail-fast nếu thiếu DB URL, JWT secret hoặc `CORS_ORIGIN`.
-2. **Global `ValidationPipe` trả `422` theo từng field (dùng chung qua `configureApp(app)`):** Tách cấu hình dùng chung (`configureApp(app)` hoặc `APP_*` providers + helper prefix) cho cả `src/main.ts`, `openapi:export` và `test/*.e2e-spec.ts` để runtime, OpenAPI và E2E luôn khớp nhau. Cấu hình `errorHttpStatusCode: 422` và `exceptionFactory` đệ quy `ValidationError[]` thành object map đường dẫn (`"customerName"`, `"items.0.quantity"`, `"items"`), **tắt `enableImplicitConversion: true`** và không dùng `@Type(() => Boolean)` (tránh `"false"` bị ép thành `true`; guard `"" -> undefined` trước `@Type(() => Number)` cho `page`/`limit`), đồng thời Global Exception Filter phải **giữ nguyên `errors` cho lỗi `422`**, khớp hoàn toàn với [`api-contract-standards.md`](./api-contract-standards.md).
-3. **CORS chuẩn cho FE + `.worktrees/`:** Nhận danh sách origin từ `CORS_ORIGIN`, bật `credentials: true` (nếu dùng cookie auth) và **`exposedHeaders: ['Content-Disposition']`** để FE tải file CSV/PDF đọc được tên file.
-4. **Swagger + Script xuất `openapi.json` offline:** Cấu hình `@nestjs/swagger` và script `openapi:export` (gọi chung `configureApp(app)` / prefix `/api` để path giữ nguyên `/api/...`, không thêm `.addServer('/api')`) ghi `openapi.json` ở gốc `<backend-repo>/` (để `<frontend-repo>` chạy codegen lấy type mà không cần boot production DB).
-5. **Điền Section 0 (`Repo Config`)** trong [`.agents/rules/backend.md`](../.agents/rules/backend.md) và đảm bảo `.worktrees/` + `.handoff/` được chặn trong `.gitignore`, lint/format config, `tsconfig.json` và cấu hình `Vitest`/`Jest` (`exclude` / `testPathIgnorePatterns`).
+Khi bạn yêu cầu AI bootstrap NestJS trong `<backend-repo>/`, hãy chốt 3 thông số (**Package manager**, **DB/ORM**, **Auth mode & `Chế độ Client`**) và đảm bảo AI dựng đúng các nền tảng ở Section 2 của `backend.md`:
+1. **Env validation ngay lúc khởi động:** Fail-fast nếu thiếu DB URL, JWT secret hoặc `CORS_ORIGIN` (nếu phục vụ browser client).
+2. **Global `ValidationPipe` trả `422` theo từng field (dùng chung qua `configureApp(app)`):** Tách cấu hình dùng chung (`configureApp(app)` hoặc `APP_*` providers + helper prefix) cho cả `src/main.ts`, `openapi:export` và `test/*.e2e-spec.ts` để runtime, OpenAPI và E2E luôn khớp nhau. Cấu hình `errorHttpStatusCode: 422` và `exceptionFactory` đệ quy `ValidationError[]` thành object map đường dẫn (`"customerName"`, `"items.0.quantity"`, `"items"`), **tắt `enableImplicitConversion: true`** và không dùng `@Type(() => Boolean)` (tránh `"false"` bị ép thành `true`; guard `"" -> undefined` trước `@Type(() => Number)` cho `page`/`limit`), đồng thời Global Exception Filter phải **giữ nguyên `errors` cho lỗi `422`**, khớp hoàn toàn với [`api-contract-standards.md`](./api-contract-standards.md) (trừ khi `external-client` có `Override` riêng).
+3. **CORS chuẩn cho Browser Client + `.worktrees/`:** Với Web/Vite/Next.js browser calls, đọc danh sách origin từ `CORS_ORIGIN`, bật `credentials: true` (nếu dùng cookie auth) và **`exposedHeaders: ['Content-Disposition']`** để tải file CSV/PDF đọc được tên file. *(Nếu API thuần Mobile `Bearer` hoặc server-to-server, không bật CORS rộng mở `*` kèm `credentials: true`.)*
+4. **Swagger + Script xuất `openapi.json` offline:** Cấu hình `@nestjs/swagger` và script `openapi:export` (gọi chung `configureApp(app)` / prefix `/api` để path giữ nguyên `/api/...`, không thêm `.addServer('/api')`) ghi `openapi.json` ở gốc `<backend-repo>/` (để client chạy codegen lấy type mà không cần boot production DB).
+5. **Điền Section 0 (`Repo Config`)** trong [`.agents/rules/backend.md`](../.agents/rules/backend.md), chốt (hoặc để `auto` AI tự lưu) **`Chế độ Client`** trong [`api-contract-standards.md`](./api-contract-standards.md), và đảm bảo `.worktrees/` + `.handoff/` được chặn trong `.gitignore`, lint/format config, `tsconfig.json` và cấu hình `Vitest`/`Jest` (`exclude` / `testPathIgnorePatterns`).
 
 *(Lưu ý: Plugin `modern-web-guidance` không áp dụng cho backend; khi thiết kế module phức tạp hoặc luồng nhiều bảng/concurrency, hãy tận dụng bộ `superpowers` như brainstorming/TDD song song với `backend.md`.)*
 
 ---
 
-## 3. Luồng phát triển chuẩn giữa Backend ↔ Frontend
+## 3. Luồng phát triển chuẩn từ Backend sang các Client
 
 ```mermaid
 flowchart TD
     BE1["Cửa sổ Backend: /build-endpoint"] --> DB["Schema + DTO (Swagger + 422) + Service Transaction + Tests"]
-    DB --> Sync["/sync-contract → Xuất openapi.json + Handoff Summary"]
+    DB --> Sync["/sync-contract → Xuất openapi.json + Brief theo Chế độ Client"]
     Sync --> ReviewBE["Chat mới: /be-review → Push PR Backend"]
-    Sync --> FE1["Cửa sổ Frontend: Sync OpenAPI codegen"]
-    FE1 --> FE2["/connect-api (nếu đã có UI mock) hoặc /build-feature"]
+    Sync -->|"vite-template"| FE1["Cửa sổ Vite FE: Sync OpenAPI codegen"]
+    FE1 --> FE2["/connect-api hoặc /build-feature"]
     FE2 --> ReviewFE["Chat mới: /fe-review → Push PR Frontend"]
+    Sync -->|"external-client"| Ext["Next.js / Mobile / Client ngoài: Dùng openapi.json + Changelog"]
 ```
 
 ---
@@ -73,11 +74,19 @@ flowchart TD
 - Auth & Ownership: Yêu cầu đăng nhập, chỉ user thuộc cùng organizationId mới xem/sửa/xóa được.
 ```
 
-### 4.2. `/sync-contract` — Kiểm chuẩn Contract & Xuất `openapi.json` cho FE
-Dùng sau khi hoàn thiện endpoint hoặc sửa DTO để bảo đảm `openapi.json` sạch, chuẩn 422/204/pagination và xuất tóm tắt copy thẳng sang chat của repo Frontend:
+### 4.2. `/sync-contract` — Kiểm chuẩn Contract, Xuất `openapi.json` & Bàn giao Client
+Dùng sau khi hoàn thiện endpoint hoặc sửa DTO để bảo đảm `openapi.json` khớp [`api-contract-standards.md`](./api-contract-standards.md) và xuất tóm tắt phù hợp cho từng loại client:
+
+*Mẫu 1 — Bàn giao cho repo Vite template (`vite-template`):*
 ```text
 /sync-contract
-Kiểm tra toàn bộ module receipts theo docs/api-contract-standards.md, xuất lại openapi.json và viết tóm tắt bàn giao cho Frontend.
+Kiểm tra toàn bộ module receipts theo docs/api-contract-standards.md, xuất lại openapi.json và viết tóm tắt bàn giao cho repo Vite Frontend.
+```
+
+*Mẫu 2 — Xuất Changelog cho Next.js / Mobile / Client ngoài (`external-client`):*
+```text
+/sync-contract
+Kiểm tra toàn bộ module receipts theo docs/api-contract-standards.md (Chế độ Client: external-client, Mobile dùng Bearer JWT), xuất lại openapi.json và tóm tắt OpenAPI Changelog cho team Mobile/Next.js.
 ```
 
 ### 4.3. `/be-review` — Audit trước khi mở PR

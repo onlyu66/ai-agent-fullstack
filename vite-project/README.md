@@ -22,6 +22,6 @@ Repository template Frontend Vite + React + TypeScript (đổi tên thư mục/r
 ## Bước tiếp theo khi sẵn sàng code
 1. Khởi tạo codebase Vite + React + TypeScript (Tailwind, UI Kit, TanStack Router/Query/Table, RHF + Zod, Oxc) theo các bất biến ở Section 2 của [`.agents/rules/frontend.md`](.agents/rules/frontend.md).
 2. Điền **Section 0 (`Repo Config`)** trong [`.agents/rules/frontend.md`](.agents/rules/frontend.md).
-3. Chốt **`Chế độ Contract`** trong [`docs/api-contract-standards.md`](docs/api-contract-standards.md):
+3. Chốt **`Chế độ Contract`** trong [`docs/api-contract-standards.md`](docs/api-contract-standards.md) (hoặc để `auto` AI tự lưu sau khi bạn xác nhận ở lượt đầu):
    - **`nestjs-standard`** *(Fullstack cùng Backend NestJS template)*: Tự động áp dụng bộ chuẩn đã khóa (OpenAPI path `/api/...`, `VITE_API_BASE_URL=""` khi dùng Vite proxy hoặc origin thuần).
    - **`external-be`** *(Chỉ làm FE với team BE ngoài)*: Điền URL/file `openapi.json` hoặc các mục `Override (BE ngoài)` theo spec thực tế của team Backend.
