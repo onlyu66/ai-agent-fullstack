@@ -24,7 +24,7 @@ Tại thư mục gốc dự án `<frontend-repo>/` đang đứng ở nhánh **`d
 2. Đã điền **Section 0 (`Repo Config`)** trong [`.agents/rules/frontend.md`](../.agents/rules/frontend.md) và chốt **`Chế độ Contract`** trong [`api-contract-standards.md`](./api-contract-standards.md) trên `develop` trước khi chia nhánh song song (tránh 2 worker cùng sửa file này gây conflict).
 3. Chặn `.worktrees/` và `.handoff/` khỏi Git và bộ lint/format, rồi commit lên `develop`:
    - Thêm `.worktrees/` và `.handoff/` vào **`.gitignore`**.
-   - Loại trừ `.worktrees/` và `.handoff/` trong `ignorePatterns` của **`.oxlintrc.json`** / **`.oxfmtrc.json`**, `exclude` của **`tsconfig`**, và `test.exclude` của **`Vitest`** (mặc định Vitest không bỏ qua `.worktrees/`).
+   - Loại trừ `.worktrees/` và `.handoff/` (cùng `src/routeTree.gen.ts`, file codegen và `"**/*.md"` ở `.oxfmtrc.json`) trong `ignorePatterns` của **`.oxlintrc.json`** / **`.oxfmtrc.json`**, `exclude` của **`tsconfig`**, và `test.exclude` của **`Vitest`** (mặc định Vitest không bỏ qua `.worktrees/`).
    - Đẩy `develop` lên remote:
      ```bash
      git add .gitignore .oxlintrc.json .oxfmtrc.json tsconfig.json .agents/ docs/   # kèm vite.config.* / vitest.config.* nếu có sửa test.exclude
@@ -47,7 +47,7 @@ Tại thư mục gốc dự án `<frontend-repo>/` đang đứng ở nhánh **`d
 Đứng ở `<frontend-repo>/` (đang ở nhánh `develop`, đã `git pull origin develop` mới nhất) và chạy:
 
 ```bash
-git check-ignore -q .worktrees && git check-ignore -q .handoff && echo "IGNORED_OK"
+git check-ignore -q .worktrees/ && git check-ignore -q .handoff/ && echo "IGNORED_OK"
 git worktree add .worktrees/orders -b feat/orders develop
 git worktree add .worktrees/receipts -b feat/receipts develop
 ```
