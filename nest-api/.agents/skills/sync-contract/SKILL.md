@@ -14,10 +14,10 @@ Follow `.agents/rules/backend.md` and `docs/api-contract-standards.md`.
 ## Steps
 
 1. **Inspect Controllers, DTOs & Contract Standards**
-   - Read target `*.controller.ts`, `dto/*.ts`, and global `src/main.ts` / `src/common/` (`ValidationPipe` `422` factory, exception filter, CORS config).
+   - Read target `*.controller.ts`, `dto/*.ts`, and global `src/main.ts` / `src/app.setup.ts` (`configureApp`) / `src/common/` (`ValidationPipe` `422` factory, exception filter, CORS config).
    - Audit Swagger coverage against `docs/api-contract-standards.md`:
      - Every endpoint declares `@ApiTags`, explicit request/query/param DTOs, and explicit response DTOs (`@ApiOkResponse`, `@ApiCreatedResponse`, `@ApiNoContentResponse` — no untyped `Object`/`any` schemas or leaked sensitive entity columns).
-     - `DELETE` endpoints return `204 No Content`.
+     - `DELETE` and `POST /auth/logout` endpoints return `204 No Content` (`@HttpCode(HttpStatus.NO_CONTENT)`); non-creating `POST` actions (`auth/login`, `auth/refresh`, state transitions) explicitly declare `200 OK` (`@HttpCode(HttpStatus.OK)`) instead of NestJS's default `201`.
      - List endpoints declare `{ items, total, page, limit }` and accept 1-based `page`, bounded `limit`, array `@Transform` filters, allowlisted `sortBy`, and `YYYY-MM-DD` date filters.
      - Form endpoints document/use `422` field-keyed `{ statusCode: 422, message, errors }` matching camelCase JSON payload keys.
      - Export endpoints document binary response + JSON error responses and CORS exposes `Content-Disposition`.
